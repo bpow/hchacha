@@ -32,6 +32,8 @@ elif args.assembly == '38':
 else:
     raise RuntimeError("Assembly %s is not recognized"%args.assembly)
 
+assembly_report = os.path.join(os.path.dirname(__file__), assembly_report)
+
 # ensembl uses Sequence-Name for full chromosomes, otherwise Genbank-Accn
 # GenBank and RefSeq use GenBank-Accn and Refseq-Accn (of course...)
 # UCSC uses UCSC-style-name
@@ -44,7 +46,7 @@ target_column = {
     'refseq': 6,
     'ucsc': 9
 }[args.target]
-for row in (line.rstrip().split('\t') for line in gzip.open(assembly_report) if not line.startswith('#')):
+for row in (line.rstrip().split('\t') for line in gzip.open(assembly_report, 'rt') if not line.startswith('#')):
     # The GRCh38.p12 file seems to have a bug in it...
     if row[4] == 'KI270752.1':
         row[6] = 'NT_187507.1'
