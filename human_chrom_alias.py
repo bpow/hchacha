@@ -52,7 +52,7 @@ for row in (line.rstrip().split('\t') for line in gzip.open(assembly_report, 'rt
         row[6] = 'NT_187507.1'
     translated = row[target_column]
     # handle chromosomes in ensembl-- use shortened name
-    if args.target == 'ensembl' and translated.startswith('NC_'):
+    if args.target == 'ensembl' and (translated.startswith('CM') or translated.startswith('J')):
         translated = row[0]
     for alias in (row[i] for i in (0, 4, 6, 9)):
         translate[alias] = translated
