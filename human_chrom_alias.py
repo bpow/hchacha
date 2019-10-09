@@ -38,7 +38,7 @@ assembly_report = os.path.join(os.path.dirname(__file__), assembly_report)
 # GenBank and RefSeq use GenBank-Accn and Refseq-Accn (of course...)
 # UCSC uses UCSC-style-name
 
-translate = dict()
+mapping = dict()
 columns = 'Sequence-Name Sequence-Role Assigned-Molecule Assigned-Molecule-Location/Type GenBank-Accn Relationship RefSeq-Accn Assembly-Unit Sequence-Length UCSC-style-name'.split()
 target_column = {
     'ensembl': 4,
@@ -55,16 +55,20 @@ for row in (line.rstrip().split('\t') for line in gzip.open(assembly_report, 'rt
     if args.target == 'ensembl' and (translated.startswith('CM') or translated.startswith('J')):
         translated = row[0]
     for alias in (row[i] for i in (0, 4, 6, 9)):
-        translate[alias] = translated
+        mapping[alias] = translated
 
 column = int(args.column) - 1
 delim = args.delimiter
 
-def handle_key_error(key, line):
-    if args.silent:
-        print(line, end='')
-    else:
-        raise Exception('identifier "%s" not found for %s'%(key, args.target))
+def translate(key):
+    '''returns the corresponding mapped sequence name, but behavior when there is a KeyError depends on the "silent" setting'''
+    try:
+        return mapping[key]
+    except KeyError:
+        if args.silent:
+            return key
+        else:
+            raise Exception('identifier "%s" not found for %s'%(key, args.target))
 
 if args.format == 'sam':
     column = 2
@@ -79,11 +83,8 @@ if args.format == 'fasta':
     for line in sys.stdin:
         if line.startswith('>'):
             old_identifier = line[1:].split()[0]
-            try:
-                translated_line = '>%s %s'%(translate[old_identifier], line[(len(old_identifier)+1):])
-                print(translated_line, end='')
-            except KeyError:
-                handle_key_error(old_identifier, line)
+            translated_line = '>%s %s'%(translate(old_identifier), line[(len(old_identifier)+1):])
+            print(translated_line, end='')
         else:
             print(line, end='')
 
@@ -96,29 +97,14 @@ else: # everything else besides FASTA
                     m = contig_pattern.match(line)
                     if m:
                         g = m.groups()
-                        try:
-                            line = '##contig=<ID=%s,length=%s>\n'%(translate[g[0]], g[1])
-                        except KeyError:
-                            handle_key_error(g[0], line)
-                            continue
+                        line = '##contig=<ID=%s,length=%s>\n'%(translate(g[0]), g[1])
                 print(line, end='')
                 continue
 
         if args.format == 'sam':
             if line.startswith('@SQ'):
-                print('@SQ', end='')
-                for f in line.rstrip('\n').split('\t'):
-                    print('\t', end='')
-                    if f.startswith('SN:'):
-                        try:
-                            seq = translate[f[3:]]
-                        except KeyError:
-                            handle_key_error(f[3:], line)
-                        print('SN:', end='')
-                        print(seq, end='')
-                    else:
-                        print(f, end='')
-                print()
+                row = ['SN:%s'%translate(x[3:]) if x.startswith('SN:') else x for x in line.rstrip().split('\t')]
+                print('\t'.join(row))
                 continue
             elif line.startswith('@'):
                 print(line, end='')
@@ -130,18 +116,12 @@ else: # everything else besides FASTA
 
         row = line.rstrip('\n').split(delim)
         try:
-            row[column] = translate[row[column]]
+            row[column] = translate(row[column])
             # handle the contig for the paired sequence in sam
             if 'sam' == args.format and row[6] != '=':
-                row[6] = translate[row[6]]
+                row[6] = translate(row[6])
         except IndexError:
             print(line, end='')
-            continue
-        except KeyError:
-            if 'sam' == args.format:
-                handle_key_error('%s or %s'%(row[column], row[6]), line)
-            else:
-                handle_key_error(row[column], line)
             continue
         print(delim.join(row))
 
