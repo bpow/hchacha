@@ -10,7 +10,7 @@ import gzip
 import os.path
 
 
-contig_pattern = re.compile(r'##contig=<ID=([^,]+),length=(\d+)>')
+contig_pattern = re.compile(r'##contig=<ID=([^,]+),(.*)')
 
 parser = argparse.ArgumentParser(description="Change chromosome names to/from accessions")
 parser.add_argument('--assembly', '-a', action='store', help='GRCh assembly version', default='38', choices=('37', '38'))
@@ -97,7 +97,7 @@ else: # everything else besides FASTA
                     m = contig_pattern.match(line)
                     if m:
                         g = m.groups()
-                        line = '##contig=<ID=%s,length=%s>\n'%(translate(g[0]), g[1])
+                        line = '##contig=<ID=%s,%s\n'%(translate(g[0]), g[1])
                 print(line, end='')
                 continue
 
