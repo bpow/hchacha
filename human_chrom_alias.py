@@ -28,7 +28,7 @@ args = parser.parse_args()
 if args.assembly == '37':
     assembly_report = 'GCF_000001405.25_GRCh37.p13_assembly_report.txt.gz'
 elif args.assembly == '38':
-    assembly_report = 'GCF_000001405.38_GRCh38.p12_assembly_report.txt.gz'
+    assembly_report = 'GCF_000001405.39_GRCh38.p13_assembly_report.txt.gz'
 else:
     raise RuntimeError("Assembly %s is not recognized"%args.assembly)
 
