@@ -1,0 +1,18 @@
+[tool.poetry]
+name = "human-chrom-alias"
+version = "0.1.0"
+description = "Convert between different human chromosome naming systems (of the same assembly/version)"
+authors = ["Bradford Powell <bpow@drpowell.org>"]
+
+[tool.poetry.dependencies]
+python = "^3.7"
+
+[tool.poetry.dev-dependencies]
+pytest = "^6.2"
+
+[tool.poetry.scripts]
+human_chrom_alias = 'human_chrom_alias.human_chrom_alias:cli'
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"

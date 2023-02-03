@@ -32,9 +32,9 @@ that maps among these names. To get the data included in the repository (for GRC
 did the following:
 
 ```
-curl https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405/GCF_000001405.39_GRCh38.p13/GCF_000001405.39_GRCh38.p13_assembly_report.txt | gzip -9 > GCF_000001405.39_GRCh38.p13_assembly_report.txt.gz
+curl https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405/GCF_000001405.39_GRCh38.p13/GCF_000001405.39_GRCh38.p13_assembly_report.txt | gzip -9 > src/human_chrom_alias/data/GCF_000001405.39_GRCh38.p13_assembly_report.txt.gz
 
-curl https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405/GCF_000001405.25_GRCh37.p13/GCF_000001405.25_GRCh37.p13_assembly_report.txt | gzip -9 > GCF_000001405.25_GRCh37.p13_assembly_report.txt.gz
+curl https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405/GCF_000001405.25_GRCh37.p13/GCF_000001405.25_GRCh37.p13_assembly_report.txt | gzip -9 > src/human_chrom_alias/data/GCF_000001405.25_GRCh37.p13_assembly_report.txt.gz
 ```
 
 Changing the above (like for new patch levels) would also require changing the relevant filenames in the script.
