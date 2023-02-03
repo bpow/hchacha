@@ -18,17 +18,19 @@ def cli(args=None):
     parser.add_argument('--silent', '-s', action='store_true', help='silently pass through identifiers that are not recognized (otherwise throw exception)')
     parser.add_argument('--target', '-t', action='store', default='refseq', help='target naming system', choices=('ensembl', 'genbank', 'refseq', 'ucsc'))
 
-    args = parser.parse_args()
+    main(**vars(parser.parse_args()))
+
+def main(inf=sys.stdin, assembly='38', column=1, delimiter='\t', format='tsv', silent=False, target='refseq'):
 
     # Read the appropriate mappings of chromosome names
     # data originally from location like:
     # https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405/GCF_000001405.38_GRCh38.p12/GCF_000001405.38_GRCh38.p12_assembly_report.txt
-    if args.assembly == '37':
+    if assembly == '37':
         assembly_report = 'data/GCF_000001405.25_GRCh37.p13_assembly_report.txt.gz'
-    elif args.assembly == '38':
+    elif assembly == '38':
         assembly_report = 'data/GCF_000001405.39_GRCh38.p13_assembly_report.txt.gz'
     else:
-        raise RuntimeError("Assembly %s is not recognized"%args.assembly)
+        raise RuntimeError("Assembly %s is not recognized"%assembly)
 
     assembly_report = os.path.join(os.path.dirname(__file__), assembly_report)
 
@@ -43,7 +45,7 @@ def cli(args=None):
         'genbank': 4,
         'refseq': 6,
         'ucsc': 9
-    }[args.target]
+    }[target]
 
     for row in (line.rstrip().split('\t') for line in gzip.open(assembly_report, 'rt') if not line.startswith('#')):
         # The GRCh38.p12 file seems to have a bug in it...
@@ -51,45 +53,45 @@ def cli(args=None):
             row[6] = 'NT_187507.1'
         translated = row[target_column]
         # handle chromosomes in ensembl-- use shortened name
-        if args.target == 'ensembl' and (translated.startswith('CM') or translated.startswith('J')):
+        if target == 'ensembl' and (translated.startswith('CM') or translated.startswith('J')):
             translated = row[0]
         for alias in (row[i] for i in (0, 4, 6, 9)):
             mapping[alias] = translated
 
-    column = int(args.column) - 1
-    delim = args.delimiter
+    column = int(column) - 1
+    delim = delimiter
 
     def translate(key):
         '''returns the corresponding mapped sequence name, but behavior when there is a KeyError depends on the "silent" setting'''
         try:
             return mapping[key]
         except KeyError:
-            if args.silent:
+            if silent:
                 return key
             else:
-                raise Exception('identifier "%s" not found for %s'%(key, args.target))
+                raise Exception('identifier "%s" not found for %s'%(key, target))
 
-    if args.format == 'sam':
+    if format == 'sam':
         column = 2
-    elif args.format == 'chaintarget':
+    elif format == 'chaintarget':
         column = 2
         delim = ' '
-    elif args.format == 'chainquery':
+    elif format == 'chainquery':
         column = 7
         delim = ' '
 
-    if args.format == 'fasta':
-        for line in sys.stdin:
+    if format == 'fasta':
+        for line in inf:
             if line.startswith('>'):
                 old_identifier = line[1:].split()[0]
-                translated_line = '>%s %s'%(translate(old_identifier), line[(len(old_identifier)+1):])
+                translated_line = '>%s%s'%(translate(old_identifier), line[(len(old_identifier)+1):])
                 print(translated_line, end='')
             else:
                 print(line, end='')
 
     else: # everything else besides FASTA
-        for line in sys.stdin:
-            if args.format == 'vcf':
+        for line in inf:
+            if format == 'vcf':
                 # special handling for header lines-- most pass-through, but translate the 'contig' lines
                 if line.startswith('#'):
                     if line.startswith('##contig=<'):
@@ -100,7 +102,7 @@ def cli(args=None):
                     print(line, end='')
                     continue
 
-            if args.format == 'sam':
+            if format == 'sam':
                 if line.startswith('@SQ'):
                     row = ['SN:%s'%translate(x[3:]) if x.startswith('SN:') else x for x in line.rstrip().split('\t')]
                     print('\t'.join(row))
@@ -109,7 +111,7 @@ def cli(args=None):
                     print(line, end='')
                     continue
 
-            if args.format.startswith('chain') and not line.startswith('chain'):
+            if format.startswith('chain') and not line.startswith('chain'):
                 print(line, end='')
                 continue
 
@@ -117,7 +119,7 @@ def cli(args=None):
             try:
                 row[column] = translate(row[column])
                 # handle the contig for the paired sequence in sam
-                if 'sam' == args.format and row[6] != '=':
+                if 'sam' == format and row[6] != '=':
                     row[6] = translate(row[6])
             except IndexError:
                 print(line, end='')
