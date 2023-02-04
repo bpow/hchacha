@@ -1,8 +1,10 @@
 [tool.poetry]
-name = "human-chrom-alias"
+name = "hchacha"
 version = "0.1.0"
-description = "Convert between different human chromosome naming systems (of the same assembly/version)"
+description = "Human CHromosome Accession CHAnge - Convert between different human chromosome naming systems (of the same assembly/version)"
 authors = ["Bradford Powell <bpow@drpowell.org>"]
+license = "MIT"
+readme = "README.md"
 
 [tool.poetry.dependencies]
 python = "^3.7"
@@ -11,7 +13,7 @@ python = "^3.7"
 pytest = "^6.2"
 
 [tool.poetry.scripts]
-human_chrom_alias = 'human_chrom_alias.human_chrom_alias:cli'
+hchacha = 'hchacha.hchacha:cli'
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]

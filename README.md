@@ -1,6 +1,6 @@
-# human_chrom_alias
+# hchacha - Human CHromosome Accession CHange
 
-Translate among the different naming systems used for human chromosomes.
+Translate among the different naming systems used for human chromosomes (of the same assembly)
 
 ## Background
 
@@ -10,18 +10,27 @@ sequence data for each chromosome get accessioned under different identifiers. T
 among these identifiers (just within versions-- this is not a crossMap or liftOver), for several
 commonly-used file formats, including VCF, SAM, FASTA, chain files...
 
+Why? Well, there are several conventions for the naming of human chromosomes. The "ensembl" style
+numbers them 1-22 then X and Y. The "ucsc" style (named after the UCSC genome browser, also
+used in GATK's reference bundles) prepends these with 'chr'. However, a downside of both of these
+is that '11' or 'chr11' do not uniquely identify a sequence (although they may in the context
+of a specific assembly version like GRCh38.p13. On the other hand, 'NC_000011.10' is a specific
+accessioned sequence (which happens to be the chromosome 11 sequence version used in the
+GRCh38 primary assembly. Likewise, the genbank accession rather than the refseq accession could
+be used.
+
 ## Examples
 
 ```
-python human_chrom_alias.py --help
+hchacha --help
 ```
 
 ```
-zcat input.vcf.gz | python human_chrom_alias.py -f vcf -a 37 -t ensembl | bgzip -c > output.vcf.gz
+zcat input.vcf.gz | hchacha vcf -a 37 -t ensembl | bgzip -c > output.vcf.gz
 ```
 
 ```
-samtools view -h input.bam | python human_chrom_alias.py -f sam -a 38 -t refseq | samtools view -b > output.bam
+samtools view -h input.bam | hchacha sam -a 38 -t refseq | samtools view -b > output.bam
 ```
 
 ## Data used
@@ -32,9 +41,9 @@ that maps among these names. To get the data included in the repository (for GRC
 did the following:
 
 ```
-curl https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405/GCF_000001405.39_GRCh38.p13/GCF_000001405.39_GRCh38.p13_assembly_report.txt | gzip -9 > src/human_chrom_alias/data/GCF_000001405.39_GRCh38.p13_assembly_report.txt.gz
+curl https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405/GCF_000001405.39_GRCh38.p13/GCF_000001405.39_GRCh38.p13_assembly_report.txt | gzip -9 > src/hchacha/data/GCF_000001405.39_GRCh38.p13_assembly_report.txt.gz
 
-curl https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405/GCF_000001405.25_GRCh37.p13/GCF_000001405.25_GRCh37.p13_assembly_report.txt | gzip -9 > src/human_chrom_alias/data/GCF_000001405.25_GRCh37.p13_assembly_report.txt.gz
+curl https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405/GCF_000001405.25_GRCh37.p13/GCF_000001405.25_GRCh37.p13_assembly_report.txt | gzip -9 > src/hchacha/data/GCF_000001405.25_GRCh37.p13_assembly_report.txt.gz
 ```
 
 Changing the above (like for new patch levels) would also require changing the relevant filenames in the script.
