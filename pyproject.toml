@@ -13,7 +13,7 @@ python = "^3.7"
 pytest = "^6.2"
 
 [tool.poetry.scripts]
-hchacha = 'hchacha.hchacha:cli'
+hchacha = 'hchacha:cli'
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]

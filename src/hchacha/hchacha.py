@@ -130,6 +130,7 @@ def cli(args=None):
     parser = argparse.ArgumentParser(
         description="Change chromosome names to/from accessions"
     )
+    parser.set_defaults(func=lambda **x: parser.print_usage())
     parser.add_argument(
         "--assembly",
         "-a",
