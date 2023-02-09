@@ -1,10 +1,19 @@
 [tool.poetry]
 name = "hchacha"
-version = "0.1.0"
+version = "1.0.0"
 description = "Human CHromosome Accession CHAnge - Convert between different human chromosome naming systems (of the same assembly/version)"
 authors = ["Bradford Powell <bpow@drpowell.org>"]
 license = "MIT"
 readme = "README.md"
+repository = "https://bitbucket.org/bpow/hchacha"
+homepage = "https://bitbucket.org/bpow/hchacha"
+keywords = [ "genetics", "bam", "sam", "vcf", "variants", "bed", "fasta", "genome", "exome"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+  "Intended Audience :: Science/Research"
+]
 
 [tool.poetry.dependencies]
 python = "^3.7"
