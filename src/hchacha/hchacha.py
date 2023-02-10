@@ -69,6 +69,7 @@ def separated_values(
     column=1,
     delimiter="\t",
     subformat=None,
+    **kwargs,
 ):
     translate = make_translation(assembly, target, silent)
     column = int(column) - 1
@@ -96,7 +97,7 @@ def separated_values(
                 print(line, end="")
                 continue
 
-        if subformat.startswith("chain") and not line.startswith("chain"):
+        if subformat is not None and subformat.startswith("chain") and not line.startswith("chain"):
             print(line, end="")
             continue
 
@@ -112,7 +113,7 @@ def separated_values(
         print(delimiter.join(row))
 
 
-def fasta(inf=sys.stdin, assembly="38", target="refseq", silent=False):
+def fasta(inf=sys.stdin, assembly="38", target="refseq", silent=False, **kwargs):
     translate = make_translation(assembly, target, silent)
     for line in inf:
         if line.startswith(">"):
@@ -131,7 +132,9 @@ def cli(args=None):
         description="Change chromosome names to/from accessions"
     )
     parser.set_defaults(func=lambda **x: parser.print_usage())
-    parser.add_argument(
+
+    parent_parser = argparse.ArgumentParser(add_help=False)
+    parent_parser.add_argument(
         "--assembly",
         "-a",
         action="store",
@@ -139,13 +142,13 @@ def cli(args=None):
         default="38",
         choices=("37", "38"),
     )
-    parser.add_argument(
+    parent_parser.add_argument(
         "--silent",
         "-s",
         action="store_true",
         help="silently pass through identifiers that are not recognized (otherwise throw exception)",
     )
-    parser.add_argument(
+    parent_parser.add_argument(
         "--target",
         "-t",
         action="store",
@@ -153,10 +156,12 @@ def cli(args=None):
         help="target naming system",
         choices=("ensembl", "genbank", "refseq", "ucsc"),
     )
+
     subparsers = parser.add_subparsers()
 
     parser_tsv = subparsers.add_parser(
         "tsv",
+        parents=[parent_parser],
         help="Generic tab-separated (or other separated...) values formats, useful for BED files and the like",
     )
     parser_tsv.add_argument(
@@ -177,12 +182,14 @@ def cli(args=None):
 
     parser_fasta = subparsers.add_parser(
         "fasta",
+        parents=[parent_parser],
         help="FASTA or similar formats (e.g., with header lines starting with '>')",
     )
-    parser_fasta.set_defaults(func="fasta")
+    parser_fasta.set_defaults(func=fasta)
 
     parser_vcf = subparsers.add_parser(
         "vcf",
+        parents=[parent_parser],
         help="Variant Call File format (space/tab delimited, but with special headers)"
     )
     parser_vcf.set_defaults(
@@ -191,6 +198,7 @@ def cli(args=None):
 
     parser_sam = subparsers.add_parser(
         "sam",
+        parents=[parent_parser],
         help="Sequence Alignment Map file format (like TSV, but special header and handling of paired sequence)",
     )
     parser_sam.set_defaults(
@@ -199,6 +207,7 @@ def cli(args=None):
 
     parser_chaintarget = subparsers.add_parser(
         "chaintarget",
+        parents=[parent_parser],
         help="LiftOver chain target file (space-separated using 2nd column"
     )
     parser_chaintarget.set_defaults(
@@ -207,6 +216,7 @@ def cli(args=None):
 
     parser_chaintarget = subparsers.add_parser(
         "chainquery",
+        parents=[parent_parser],
         help="LiftOver chain query file (space-separated using 7th column"
     )
     parser_chaintarget.set_defaults(
