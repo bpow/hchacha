@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "hchacha"
-version = "1.0.1"
+version = "1.0.2"
 description = "Human CHromosome Accession CHAnge - Convert between different human chromosome naming systems (of the same assembly/version)"
 authors = ["Bradford Powell <bpow@drpowell.org>"]
 license = "MIT"
