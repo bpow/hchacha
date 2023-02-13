@@ -17,7 +17,7 @@ def make_translation(assembly="38", target="refseq", silent=False):
     if assembly == "37":
         assembly_report = "data/GCF_000001405.25_GRCh37.p13_assembly_report.txt.gz"
     elif assembly == "38":
-        assembly_report = "data/GCF_000001405.39_GRCh38.p13_assembly_report.txt.gz"
+        assembly_report = "data/GCF_000001405.39_GRCh38.p14_assembly_report.txt.gz"
     else:
         raise RuntimeError("Assembly %s is not recognized" % assembly)
 
