@@ -33,6 +33,27 @@ zcat input.vcf.gz | hchacha vcf -a 37 -t ensembl | bgzip -c > output.vcf.gz
 samtools view -h input.bam | hchacha sam -a 38 -t refseq | samtools view -b > output.bam
 ```
 
+## Smarter handling for BAM/CRAM files
+
+Since all you are doing is really renaming the sequences in the header (and individual BAM/CRAM records
+refer back to those sequence names by an integer index), you can do things much more quickly and with
+less CPU usage using `samtools reheader` if it is available on your system.
+
+For example:
+
+```bash
+samtools reheader -P -c 'hchacha sam -a 38 -t ucsc -s' input.bam > output.bam
+```
+
+With some clever use of the `tee` command to output the new bam file and continue the shell pipeline
+going, you can even make the new index at the same time:
+
+```bash
+samtools reheader -P -c 'hchacha sam -a 38 -t ucsc -s' input.bam | tee output.bam | samtools index - output.bam.bai
+```
+
+```
+
 ## Data used
 
 NCBI provides a useful file (*.assembly_report.txt) for different GRCh reference versions and patch
