@@ -202,7 +202,7 @@ def cli(args=None):
         help="Sequence Alignment Map file format (like TSV, but special header and handling of paired sequence)",
     )
     parser_sam.set_defaults(
-        func=separated_values, delimiter="\t", column=2, subformat="sam"
+        func=separated_values, delimiter="\t", column=3, subformat="sam"
     )
 
     parser_chaintarget = subparsers.add_parser(
