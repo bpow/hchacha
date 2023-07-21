@@ -10,18 +10,21 @@ import os.path
 contig_pattern = re.compile(r"##contig=<ID=([^,]+),(.*)")
 
 
-def make_translation(assembly="38", target="refseq", silent=False):
+def make_translation(assembly="38", patch=None, target="refseq", silent=False):
     # Read the appropriate mappings of chromosome names
     # data originally from location like:
     # https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405/GCF_000001405.38_GRCh38.p12/GCF_000001405.38_GRCh38.p12_assembly_report.txt
-    if assembly == "37":
-        assembly_report = "data/GCF_000001405.25_GRCh37.p13_assembly_report.txt.gz"
-    elif assembly == "38":
-        assembly_report = "data/GCF_000001405.39_GRCh38.p14_assembly_report.txt.gz"
-    else:
-        raise RuntimeError("Assembly %s is not recognized" % assembly)
+    if patch is None:
+        if assembly == "37":
+            patch = "13"
+        elif assembly == "38":
+            patch = "14"
+    
+    assembly_report = os.path.join(os.path.dirname(__file__),
+                                   "data/GRCh%s%s_assembly_report.txt.gz" % (assembly, '' if patch == '0' else '.p' + patch))
 
-    assembly_report = os.path.join(os.path.dirname(__file__), assembly_report)
+    if not os.path.exists(assembly_report):
+        raise RuntimeError("Assembly %s with patch %s is not recognized" % (assembly, patch))
 
     # ensembl uses Sequence-Name for full chromosomes, otherwise Genbank-Accn
     # GenBank and RefSeq use GenBank-Accn and Refseq-Accn (of course...)
@@ -64,6 +67,7 @@ def make_translation(assembly="38", target="refseq", silent=False):
 def separated_values(
     inf=sys.stdin,
     assembly="38",
+    patch=None,
     target="refseq",
     silent=False,
     column=1,
@@ -71,7 +75,7 @@ def separated_values(
     subformat=None,
     **kwargs,
 ):
-    translate = make_translation(assembly, target, silent)
+    translate = make_translation(assembly, patch, target, silent)
     column = int(column) - 1
     for line in inf:
         if subformat == "vcf":
@@ -113,8 +117,8 @@ def separated_values(
         print(delimiter.join(row))
 
 
-def fasta(inf=sys.stdin, assembly="38", target="refseq", silent=False, **kwargs):
-    translate = make_translation(assembly, target, silent)
+def fasta(inf=sys.stdin, assembly="38", patch=None, target="refseq", silent=False, **kwargs):
+    translate = make_translation(assembly, patch, target, silent)
     for line in inf:
         if line.startswith(">"):
             old_identifier = line[1:].split()[0]
@@ -141,6 +145,12 @@ def cli(args=None):
         help="GRCh assembly version",
         default="38",
         choices=("37", "38"),
+    )
+    parent_parser.add_argument(
+        "--patch",
+        "-p",
+        action="store",
+        help="GRCh patch version (most recent if not specified, use '0' for initial release)",
     )
     parent_parser.add_argument(
         "--silent",
