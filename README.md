@@ -52,8 +52,6 @@ going, you can even make the new index at the same time:
 samtools reheader -P -c 'hchacha sam -a 38 -t ucsc -s' input.bam | tee output.bam | samtools index - output.bam.bai
 ```
 
-```
-
 ## Data used
 
 NCBI provides a useful file (*.assembly_report.txt) for different GRCh reference versions and patch
