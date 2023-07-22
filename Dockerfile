@@ -38,5 +38,6 @@ COPY --from=samtools_builder /usr/local/bin/samtools /usr/bin/samtools
 COPY . /app
 COPY --from=hchacha_builder /app/dist/*.whl /tmp
 RUN pip install /tmp/*.whl
-#RUN pip install hchacha
+
+ENTRYPOINT ["/usr/local/bin/hchacha"]
 
