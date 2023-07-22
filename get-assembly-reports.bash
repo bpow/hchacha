@@ -14,7 +14,7 @@ GCF_000001405.25_GRCh37.p13
 EOASSEMBLIES
 ); do
 	curl ${base}/${assembly}/${assembly}_assembly_report.txt
-done | grep -v '^#' | grep -v -w na | sort | uniq | gzip -9 > src/hchacha/data/GRCh37.tsv.gz
+done | grep -v '^#' | sed -e 's/\r//g' | awk '$7 != "NA" && $10 != "na"' | sort | uniq | gzip -9 > src/hchacha/data/GRCh37.tsv.gz
 
 
 for assembly in $(cat <<EOASSEMBLIES
@@ -36,5 +36,5 @@ GCF_000001405.40_GRCh38.p14
 EOASSEMBLIES
 ); do
 	curl ${base}/${assembly}/${assembly}_assembly_report.txt
-done | grep -v '^#' | grep -v -w na | sort | uniq | gzip -9 > src/hchacha/data/GRCh38.tsv.gz
+done | grep -v '^#' | sed -e 's/\r//g' | awk '$7 != "NA" && $10 != "na"' | sort | uniq | gzip -9 > src/hchacha/data/GRCh38.tsv.gz
 
