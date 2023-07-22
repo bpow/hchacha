@@ -10,21 +10,16 @@ import os.path
 contig_pattern = re.compile(r"##contig=<ID=([^,]+),(.*)")
 
 
-def make_translation(assembly="38", patch=None, target="refseq", silent=False):
+def make_translation(assembly="38", target="refseq", silent=False):
     # Read the appropriate mappings of chromosome names
     # data originally from location like:
     # https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405/GCF_000001405.38_GRCh38.p12/GCF_000001405.38_GRCh38.p12_assembly_report.txt
-    if patch is None:
-        if assembly == "37":
-            patch = "13"
-        elif assembly == "38":
-            patch = "14"
     
     assembly_report = os.path.join(os.path.dirname(__file__),
-                                   "data/GRCh%s%s_assembly_report.txt.gz" % (assembly, '' if patch == '0' else '.p' + patch))
+                                   "data/GRCh%s.tsv.gz" % assembly)
 
     if not os.path.exists(assembly_report):
-        raise RuntimeError("Assembly %s with patch %s is not recognized" % (assembly, patch))
+        raise RuntimeError("Assembly %s is not recognized" % assembly)
 
     # ensembl uses Sequence-Name for full chromosomes, otherwise Genbank-Accn
     # GenBank and RefSeq use GenBank-Accn and Refseq-Accn (of course...)
@@ -39,9 +34,6 @@ def make_translation(assembly="38", patch=None, target="refseq", silent=False):
         for line in gzip.open(assembly_report, "rt")
         if not line.startswith("#")
     ):
-        # The GRCh38.p12 file seems to have a bug in it...
-        if row[4] == "KI270752.1":
-            row[6] = "NT_187507.1"
         translated = row[target_column]
         # handle chromosomes in ensembl-- use shortened name
         if target == "ensembl" and (
@@ -67,7 +59,6 @@ def make_translation(assembly="38", patch=None, target="refseq", silent=False):
 def separated_values(
     inf=sys.stdin,
     assembly="38",
-    patch=None,
     target="refseq",
     silent=False,
     column=1,
@@ -75,7 +66,7 @@ def separated_values(
     subformat=None,
     **kwargs,
 ):
-    translate = make_translation(assembly, patch, target, silent)
+    translate = make_translation(assembly, target, silent)
     column = int(column) - 1
     for line in inf:
         if subformat == "vcf":
@@ -117,8 +108,8 @@ def separated_values(
         print(delimiter.join(row))
 
 
-def fasta(inf=sys.stdin, assembly="38", patch=None, target="refseq", silent=False, **kwargs):
-    translate = make_translation(assembly, patch, target, silent)
+def fasta(inf=sys.stdin, assembly="38", target="refseq", silent=False, **kwargs):
+    translate = make_translation(assembly, target, silent)
     for line in inf:
         if line.startswith(">"):
             old_identifier = line[1:].split()[0]
@@ -145,12 +136,6 @@ def cli(args=None):
         help="GRCh assembly version",
         default="38",
         choices=("37", "38"),
-    )
-    parent_parser.add_argument(
-        "--patch",
-        "-p",
-        action="store",
-        help="GRCh patch version (most recent if not specified, use '0' for initial release)",
     )
     parent_parser.add_argument(
         "--silent",

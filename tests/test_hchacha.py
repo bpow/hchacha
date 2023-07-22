@@ -22,15 +22,3 @@ def test_fasta(capsys):
             hchacha.fasta(inf=StringIO(data), target=target_scheme)
             out, err = capsys.readouterr()
             assert out == fastas[target_scheme]
-
-def test_fasta_p0(capsys):
-    fastas = {}
-    for f in DATADIR.glob('*.fasta'):
-        with open(f) as inf:
-            fastas[f.stem] = inf.read()
-
-    for from_scheme, data in fastas.items():
-        for target_scheme in fastas:
-            hchacha.fasta(inf=StringIO(data), patch="0", target=target_scheme)
-            out, err = capsys.readouterr()
-            assert out == fastas[target_scheme]

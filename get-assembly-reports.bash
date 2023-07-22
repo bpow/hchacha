@@ -2,9 +2,7 @@
 
 base=https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405
 
-while read assembly; do
-	wget ${base}/${assembly}/${assembly}_assembly_report.txt
-done <<EOASSEMBLIES
+for assembly in $(cat <<EOASSEMBLIES
 GCF_000001405.13_GRCh37
 GCF_000001405.14_GRCh37.p2
 GCF_000001405.17_GRCh37.p5
@@ -13,6 +11,13 @@ GCF_000001405.22_GRCh37.p10
 GCF_000001405.23_GRCh37.p11
 GCF_000001405.24_GRCh37.p12
 GCF_000001405.25_GRCh37.p13
+EOASSEMBLIES
+); do
+	curl ${base}/${assembly}/${assembly}_assembly_report.txt
+done | grep -v '^#' | grep -v -w na | sort | uniq | gzip -9 > src/hchacha/data/GRCh37.tsv.gz
+
+
+for assembly in $(cat <<EOASSEMBLIES
 GCF_000001405.26_GRCh38
 GCF_000001405.27_GRCh38.p1
 GCF_000001405.28_GRCh38.p2
@@ -29,13 +34,7 @@ GCF_000001405.38_GRCh38.p12
 GCF_000001405.39_GRCh38.p13
 GCF_000001405.40_GRCh38.p14
 EOASSEMBLIES
+); do
+	curl ${base}/${assembly}/${assembly}_assembly_report.txt
+done | grep -v '^#' | grep -v -w na | sort | uniq | gzip -9 > src/hchacha/data/GRCh38.tsv.gz
 
-for i in *.txt
-do
-	gzip $i
-done
-
-for i in *.txt.gz
-do
-	mv $i ${i#GCF_000001405.*_}
-done

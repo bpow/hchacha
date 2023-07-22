@@ -57,8 +57,7 @@ samtools reheader -P -c 'hchacha sam -a 38 -t ucsc -s' input.bam | tee output.ba
 NCBI provides a useful file (*.assembly_report.txt) for different GRCh reference versions and patch
 levels, for instance [here](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405/GCF_000001405.40_GRCh38.p14/GCF_000001405.40_GRCh38.p14_assembly_report.txt),
 that maps among these names. To get the data included in the repository (for GRCh versions 37 and 38), I
-ran the bash script `prepare-assembly-reports/get-assembly-reports.bash` (require wget), then moved the resulting
-files to `src/hchacha/data`.
+ran the bash script `get-assembly-reports.bash` (requires curl) whichh writes files to `src/hchacha/data`.
 
 ## Mapping for ensembl names
 
@@ -72,3 +71,5 @@ MIT license, but I am open to re-licensing this simple to script some other way 
 
 It is my understandig that data derived from RefSeq/NCBI are in the public domain as the work
 product of an institution of the governement of the United States of America.
+
+Samtools (included as part of the docker image) is MIT/Expat licensed and Copyright (C) 2008-2023 Genome Research Ltd.
