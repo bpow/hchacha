@@ -1,29 +1,30 @@
-[tool.poetry]
+[project]
 name = "hchacha"
 version = "1.0.5"
 description = "Human CHromosome Accession CHAnge - Convert between different human chromosome naming systems (of the same assembly/version)"
-authors = ["Bradford Powell <bpow@drpowell.org>"]
+authors = [{ name = "Bradford Powell", email = "bpow@drpowell.org" }]
 license = "MIT"
+license-files = ["LICENSE.txt"]
 readme = "README.md"
-repository = "https://bitbucket.org/bpow/hchacha"
-homepage = "https://bitbucket.org/bpow/hchacha"
-keywords = [ "genetics", "bam", "sam", "vcf", "variants", "bed", "fasta", "genome", "exome"]
+requires-python = ">=3.9"
+keywords = ["genetics", "bam", "sam", "vcf", "variants", "bed", "fasta", "genome", "exome"]
 classifiers = [
-  "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",
   "Topic :: Scientific/Engineering :: Bio-Informatics",
-  "Intended Audience :: Science/Research"
+  "Intended Audience :: Science/Research",
 ]
+dependencies = []
 
-[tool.poetry.dependencies]
-python = "^3.7"
+[project.urls]
+Homepage = "https://bitbucket.org/bpow/hchacha"
+Repository = "https://bitbucket.org/bpow/hchacha"
 
-[tool.poetry.dev-dependencies]
-pytest = "^6.2"
+[project.scripts]
+hchacha = "hchacha:cli"
 
-[tool.poetry.scripts]
-hchacha = 'hchacha:cli'
+[dependency-groups]
+dev = ["pytest>=8"]
 
 [build-system]
-requires = ["poetry-core>=1.0.0"]
-build-backend = "poetry.core.masonry.api"
+requires = ["uv_build>=0.13.13,<0.14"]
+build-backend = "uv_build"

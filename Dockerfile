@@ -24,9 +24,9 @@ RUN apk update \
 FROM base AS hchacha_builder
 
 WORKDIR /app
+COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /bin/uv
 COPY . /app
-RUN apk add --update poetry
-RUN poetry build
+RUN uv build --wheel
 
 ### now the actual image
 FROM base
