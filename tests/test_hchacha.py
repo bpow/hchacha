@@ -44,3 +44,10 @@ def test_sam_placeholders(capsys):
     rows = [line.split("\t") for line in capsys.readouterr().out.splitlines()]
     assert [r[2] for r in rows] == ["*", "NC_000001.11", "NC_000001.11"]
     assert [r[6] for r in rows] == ["*", "=", "NC_000002.12"]
+
+
+def test_na_is_not_a_name():
+    translate = hchacha.make_translation(target="refseq")
+    with pytest.raises(Exception):
+        translate("na")
+    assert translate("KI270825.1") == "NT_187580.1"

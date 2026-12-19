@@ -29,19 +29,24 @@ def make_translation(assembly="38", target="refseq", silent=False):
     columns = "Sequence-Name Sequence-Role Assigned-Molecule Assigned-Molecule-Location/Type GenBank-Accn Relationship RefSeq-Accn Assembly-Unit Sequence-Length UCSC-style-name".split()
     target_column = {"ensembl": 4, "genbank": 4, "refseq": 6, "ucsc": 9}[target]
 
-    for row in (
-        line.rstrip().split("\t")
-        for line in gzip.open(assembly_report, "rt")
-        if not line.startswith("#")
-    ):
-        translated = row[target_column]
-        # handle chromosomes in ensembl-- use shortened name
-        if target == "ensembl" and (
-            translated.startswith("CM") or translated.startswith("J")
-        ):
-            translated = row[0]
-        for alias in (row[i] for i in (0, 4, 6, 9)):
-            mapping[alias] = translated
+    with gzip.open(assembly_report, "rt") as inf:
+        for line in inf:
+            if line.startswith("#"):
+                continue
+            row = line.rstrip().split("\t")
+            translated = row[target_column]
+            # NCBI uses "na" for missing names; a sequence may also appear in
+            # another row (from a different patch release) where it is named
+            if translated == "na":
+                continue
+            # handle chromosomes in ensembl-- use shortened name
+            if target == "ensembl" and (
+                translated.startswith("CM") or translated.startswith("J")
+            ):
+                translated = row[0]
+            for alias in (row[i] for i in (0, 4, 6, 9)):
+                if alias != "na":
+                    mapping[alias] = translated
 
     def translate(key):
         """returns the corresponding mapped sequence name, but behavior when there is a KeyError depends on the "silent" setting"""
