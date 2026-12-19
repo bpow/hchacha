@@ -117,6 +117,22 @@ def test_vcf_breakend_name_with_colons(capsys):
     assert capsys.readouterr().out.split("\t")[4] == alt
 
 
+@pytest.mark.parametrize(
+    "options,data,expected",
+    [
+        ([], "chr1\t100\t200\tname\n", "NC_000001.11\t100\t200\tname\n"),
+        (["-c", "2", "-d", ","], "x,chrX,5\n", "x,NC_000023.11,5\n"),
+        (["-t", "ucsc", "-a", "37"], "NC_000001.10\t1\n", "chr1\t1\n"),
+        ([], "\n", "\n"),
+        (["-c", "3"], "chr1\t5\n", "chr1\t5\n"),  # too few columns: passed through
+    ],
+)
+def test_tsv(options, data, expected, capsys, monkeypatch):
+    monkeypatch.setattr("sys.stdin", StringIO(data))
+    hchacha.cli(["tsv", *options])
+    assert capsys.readouterr().out == expected
+
+
 def test_cli_requires_subcommand(capsys):
     with pytest.raises(SystemExit) as exc:
         hchacha.cli([])
