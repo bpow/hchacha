@@ -154,8 +154,6 @@ def cli(args=None):
     parser = argparse.ArgumentParser(
         description="Change chromosome names to/from accessions"
     )
-    parser.set_defaults(func=lambda **x: parser.print_usage())
-
     parent_parser = argparse.ArgumentParser(add_help=False)
     parent_parser.add_argument(
         "--assembly",
@@ -180,7 +178,7 @@ def cli(args=None):
         choices=("ensembl", "genbank", "refseq", "ucsc"),
     )
 
-    subparsers = parser.add_subparsers()
+    subparsers = parser.add_subparsers(dest="format", required=True)
 
     parser_tsv = subparsers.add_parser(
         "tsv",

@@ -117,6 +117,12 @@ def test_vcf_breakend_name_with_colons(capsys):
     assert capsys.readouterr().out.split("\t")[4] == alt
 
 
+def test_cli_requires_subcommand(capsys):
+    with pytest.raises(SystemExit) as exc:
+        hchacha.cli([])
+    assert exc.value.code == 2
+
+
 def test_cli_broken_pipe(tmp_path):
     infile = tmp_path / "in.tsv"
     infile.write_text("chr1\t1\n" * 100000)
