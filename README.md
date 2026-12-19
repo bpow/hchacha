@@ -72,4 +72,4 @@ MIT license, but I am open to re-licensing this simple to script some other way 
 It is my understandig that data derived from RefSeq/NCBI are in the public domain as the work
 product of an institution of the governement of the United States of America.
 
-Samtools (included as part of the docker image) is MIT/Expat licensed and Copyright (C) 2008-2023 Genome Research Ltd.
+Samtools (included as part of the docker image) is MIT/Expat licensed and Copyright (C) 2008-2026 Genome Research Ltd.
