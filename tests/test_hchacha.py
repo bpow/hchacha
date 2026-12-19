@@ -1,5 +1,7 @@
 import hchacha
 import pytest
+import subprocess
+import sys
 from io import StringIO
 from pathlib import Path
 
@@ -113,3 +115,19 @@ def test_vcf_breakend_name_with_colons(capsys):
         hchacha.separated_values(inf=StringIO(vcf), subformat="vcf")
     hchacha.separated_values(inf=StringIO(vcf), subformat="vcf", silent=True)
     assert capsys.readouterr().out.split("\t")[4] == alt
+
+
+def test_cli_broken_pipe(tmp_path):
+    infile = tmp_path / "in.tsv"
+    infile.write_text("chr1\t1\n" * 100000)
+    with open(infile) as stdin:
+        proc = subprocess.Popen(
+            [sys.executable, "-c", "import hchacha; hchacha.cli(['tsv'])"],
+            stdin=stdin, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        )
+        assert proc.stdout.readline() == "NC_000001.11\t1\n"
+        proc.stdout.close()
+        stderr = proc.stderr.read()
+        proc.wait()
+    assert proc.returncode == 1
+    assert stderr == ""

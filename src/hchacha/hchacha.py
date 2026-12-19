@@ -4,7 +4,7 @@ import sys
 import argparse
 import re
 import gzip
-import os.path
+import os
 
 contig_pattern = re.compile(r"##contig=<ID=([^,>]+)(.*)")
 # VCF breakend mate positions in ALT: ]chr:pos] or [chr:pos[. Greedy name match
@@ -257,6 +257,11 @@ def cli(args=None):
             "or --silent to pass unrecognized names through unchanged)\n"
             % (parser.prog, e),
         )
+    except BrokenPipeError:
+        # downstream reader (e.g., head) exited early; point stdout at devnull
+        # so the interpreter's final flush doesn't raise again
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        sys.exit(1)
 
 
 if "__main__" == __name__:
