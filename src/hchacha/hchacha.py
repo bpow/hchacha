@@ -116,6 +116,10 @@ def separated_values(
             print(line, end="")
             continue
 
+        if not line.strip():
+            print(line, end="")
+            continue
+
         row = line.rstrip("\n").split(delimiter)
         try:
             if row[column] not in sam_placeholders:
