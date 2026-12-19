@@ -65,6 +65,26 @@ The mapping to ensEMBL names is not quite as straightforward. They use the "shor
 (like 1, 2, 3, ... X, Y, MT) for the primary chromosomes, then GenBank accessions (like
 KI270752.1) for the others, so that is what this script does.
 
+## Publishing a release
+
+Pushing a tag like `v1.0.6` runs `.github/workflows/publish.yml`, which checks that the tag
+matches the version in `pyproject.toml`, runs the tests, and uploads to PyPI. To release:
+
+```bash
+uv version --bump patch    # or minor/major; updates pyproject.toml and uv.lock
+git commit -am "Bump version to $(uv version --short)"
+git tag "v$(uv version --short)"
+git push origin main "v$(uv version --short)"
+```
+
+The workflow authenticates with [PyPI Trusted Publishing](https://docs.pypi.org/trusted-publishers/),
+so no API token is stored in the repository. This requires one-time setup:
+
+- On PyPI, under the project's Manage → Publishing, add a GitHub publisher with owner `bpow`,
+  repository `hchacha`, workflow `publish.yml` and environment `pypi`.
+- On GitHub, under Settings → Environments, create an environment named `pypi`. Adding a
+  required reviewer there means each release waits for approval before uploading.
+
 ## License
 
 MIT license, but I am open to re-licensing this simple script some other way if you have a good reason.
