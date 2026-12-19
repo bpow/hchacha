@@ -218,7 +218,7 @@ def cli(args=None):
         func=separated_values, delimiter=" ", column=7, subformat="chain"
     )
 
-    args = parser.parse_args()
+    args = parser.parse_args(args)
     args.func(**vars(args))
 
 
