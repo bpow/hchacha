@@ -6,7 +6,7 @@ import re
 import gzip
 import os.path
 
-contig_pattern = re.compile(r"##contig=<ID=([^,]+),(.*)")
+contig_pattern = re.compile(r"##contig=<ID=([^,>]+)(.*)")
 
 
 def make_translation(assembly="38", target="refseq", silent=False):
@@ -86,7 +86,7 @@ def separated_values(
                     m = contig_pattern.match(line)
                     if m:
                         g = m.groups()
-                        line = "##contig=<ID=%s,%s\n" % (translate(g[0]), g[1])
+                        line = "##contig=<ID=%s%s\n" % (translate(g[0]), g[1])
                 print(line, end="")
                 continue
 
