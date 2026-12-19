@@ -16,8 +16,8 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://bitbucket.org/bpow/hchacha"
-Repository = "https://bitbucket.org/bpow/hchacha"
+Homepage = "https://github.com/bpow/hchacha"
+Repository = "https://github.com/bpow/hchacha"
 
 [project.scripts]
 hchacha = "hchacha:cli"
