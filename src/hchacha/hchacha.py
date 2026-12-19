@@ -57,7 +57,7 @@ def make_translation(assembly="38", target="refseq", silent=False):
 
 
 def separated_values(
-    inf=sys.stdin,
+    inf=None,
     assembly="38",
     target="refseq",
     silent=False,
@@ -67,6 +67,8 @@ def separated_values(
     **kwargs,
 ):
     translate = make_translation(assembly, target, silent)
+    if inf is None:
+        inf = sys.stdin
     column = int(column) - 1
     for line in inf:
         if subformat == "vcf":
@@ -108,8 +110,10 @@ def separated_values(
         print(delimiter.join(row))
 
 
-def fasta(inf=sys.stdin, assembly="38", target="refseq", silent=False, **kwargs):
+def fasta(inf=None, assembly="38", target="refseq", silent=False, **kwargs):
     translate = make_translation(assembly, target, silent)
+    if inf is None:
+        inf = sys.stdin
     for line in inf:
         if line.startswith(">"):
             old_identifier = line[1:].split()[0]
