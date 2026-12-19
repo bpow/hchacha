@@ -1,6 +1,6 @@
 [project]
 name = "hchacha"
-version = "1.0.5"
+version = "1.0.6"
 description = "Human CHromosome Accession CHAnge - Convert between different human chromosome naming systems (of the same assembly/version)"
 authors = [{ name = "Bradford Powell", email = "bpow@drpowell.org" }]
 license = "MIT"
