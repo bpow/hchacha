@@ -4,7 +4,7 @@ Translate among the different naming systems used for human chromosomes (of the 
 
 ## Background
 
-There are a number of different groups that participant in and/or provide reference human sequence
+There are a number of different groups that participate in and/or provide reference human sequence
 data from the [Genome Reference Consortium](http://genomereference.org). However, the same reference
 sequence data for each chromosome get accessioned under different identifiers. This script converts
 among these identifiers (just within versions-- this is not a crossMap or liftOver), for several
@@ -57,19 +57,19 @@ samtools reheader -P -c 'hchacha sam -a 38 -t ucsc -s' input.bam | tee output.ba
 NCBI provides a useful file (*.assembly_report.txt) for different GRCh reference versions and patch
 levels, for instance [here](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405/GCF_000001405.40_GRCh38.p14/GCF_000001405.40_GRCh38.p14_assembly_report.txt),
 that maps among these names. To get the data included in the repository (for GRCh versions 37 and 38), I
-ran the bash script `get-assembly-reports.bash` (requires curl) whichh writes files to `src/hchacha/data`.
+ran the bash script `get-assembly-reports.bash` (requires curl) which writes files to `src/hchacha/data`.
 
 ## Mapping for ensembl names
 
-The mapping to ensEMBL names is not quite as straightforward. It looks
-like they use the "short" names (like 1, 2, 3, ... X, Y) for the primary chromosomes, then RefSeq
-accessions for the others, so that is what this script does.
+The mapping to ensEMBL names is not quite as straightforward. They use the "short" names
+(like 1, 2, 3, ... X, Y, MT) for the primary chromosomes, then GenBank accessions (like
+KI270752.1) for the others, so that is what this script does.
 
 ## License
 
-MIT license, but I am open to re-licensing this simple to script some other way if you have a good reason.
+MIT license, but I am open to re-licensing this simple script some other way if you have a good reason.
 
-It is my understandig that data derived from RefSeq/NCBI are in the public domain as the work
-product of an institution of the governement of the United States of America.
+It is my understanding that data derived from RefSeq/NCBI are in the public domain as the work
+product of an institution of the government of the United States of America.
 
 Samtools (included as part of the docker image) is MIT/Expat licensed and Copyright (C) 2008-2026 Genome Research Ltd.
