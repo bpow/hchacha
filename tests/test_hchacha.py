@@ -84,3 +84,32 @@ def test_cli_unknown_identifier_message(capsys, monkeypatch):
     err = capsys.readouterr().err
     assert 'sequence name "chrNope" not found in GRCh38' in err
     assert "Traceback" not in err
+
+
+@pytest.mark.parametrize(
+    "alt,expected",
+    [
+        ("G]chr17:198982]", "G]NC_000017.11:198982]"),
+        ("]chr13:123456]T", "]NC_000013.11:123456]T"),
+        ("[chr17:198983[A", "[NC_000017.11:198983[A"),
+        ("A[chr13:123457[", "A[NC_000013.11:123457["),
+        ("G]chr17:198982],C[chrX:5[", "G]NC_000017.11:198982],C[NC_000023.11:5["),
+        ("T,G]chr2:10]", "T,G]NC_000002.12:10]"),
+        ("]<ctg1>:5]T", "]<ctg1>:5]T"),
+        ("<DEL>", "<DEL>"),
+        ("G.", "G."),
+        ("ACGT", "ACGT"),
+    ],
+)
+def test_vcf_breakends(alt, expected, capsys):
+    hchacha.separated_values(inf=StringIO("chr1\t100\t.\tG\t%s\t50\tPASS\t.\n" % alt), subformat="vcf")
+    assert capsys.readouterr().out.split("\t")[4] == expected
+
+
+def test_vcf_breakend_name_with_colons(capsys):
+    alt = "G]HLA-A*01:01:01:01:100]"
+    vcf = "chr1\t100\t.\tG\t%s\t50\tPASS\t.\n" % alt
+    with pytest.raises(hchacha.UnknownIdentifierError, match=r'"HLA-A\*01:01:01:01"'):
+        hchacha.separated_values(inf=StringIO(vcf), subformat="vcf")
+    hchacha.separated_values(inf=StringIO(vcf), subformat="vcf", silent=True)
+    assert capsys.readouterr().out.split("\t")[4] == alt

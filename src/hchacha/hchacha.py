@@ -7,6 +7,10 @@ import gzip
 import os.path
 
 contig_pattern = re.compile(r"##contig=<ID=([^,>]+)(.*)")
+# VCF breakend mate positions in ALT: ]chr:pos] or [chr:pos[. Greedy name match
+# splits at the last colon (HLA contigs contain colons); <ctg> names are
+# assembly contigs, not reference sequences, so they are excluded.
+breakend_pattern = re.compile(r"([\[\]])([^\[\]<>,]+):(\d+)\1")
 
 
 class UnknownIdentifierError(LookupError):
@@ -119,6 +123,11 @@ def separated_values(
             # handle the contig for the paired sequence in sam
             if "sam" == subformat and row[6] not in sam_placeholders:
                 row[6] = translate(row[6])
+            if "vcf" == subformat:
+                row[4] = breakend_pattern.sub(
+                    lambda m: "%s%s:%s%s" % (m[1], translate(m[2]), m[3], m[1]),
+                    row[4],
+                )
         except IndexError:
             print(line, end="")
             continue
