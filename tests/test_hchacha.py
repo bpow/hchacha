@@ -32,3 +32,15 @@ def test_chain_columns(subcommand, field, capsys, monkeypatch):
     header = capsys.readouterr().out.splitlines()[0].split()
     expected = {2: "NC_000001.11", 7: "NC_000002.12"}[field]
     assert header[field] == expected
+
+
+def test_sam_placeholders(capsys):
+    sam = (
+        "r1\t4\t*\t0\t0\t*\t*\t0\t0\tACGT\tIIII\n"
+        "r2\t1\tchr1\t100\t60\t4M\t=\t200\t0\tACGT\tIIII\n"
+        "r3\t1\tchr1\t100\t60\t4M\tchr2\t200\t0\tACGT\tIIII\n"
+    )
+    hchacha.separated_values(inf=StringIO(sam), column=3, subformat="sam")
+    rows = [line.split("\t") for line in capsys.readouterr().out.splitlines()]
+    assert [r[2] for r in rows] == ["*", "NC_000001.11", "NC_000001.11"]
+    assert [r[6] for r in rows] == ["*", "=", "NC_000002.12"]

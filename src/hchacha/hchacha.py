@@ -70,6 +70,8 @@ def separated_values(
     if inf is None:
         inf = sys.stdin
     column = int(column) - 1
+    # SAM uses "*" for unmapped/unpaired and "=" for "same as RNAME"
+    sam_placeholders = {"*", "="} if subformat == "sam" else set()
     for line in inf:
         if subformat == "vcf":
             # special handling for header lines-- most pass-through, but translate the 'contig' lines
@@ -100,9 +102,10 @@ def separated_values(
 
         row = line.rstrip("\n").split(delimiter)
         try:
-            row[column] = translate(row[column])
+            if row[column] not in sam_placeholders:
+                row[column] = translate(row[column])
             # handle the contig for the paired sequence in sam
-            if "sam" == subformat and row[6] != "=":
+            if "sam" == subformat and row[6] not in sam_placeholders:
                 row[6] = translate(row[6])
         except IndexError:
             print(line, end="")
