@@ -9,6 +9,10 @@ import os.path
 contig_pattern = re.compile(r"##contig=<ID=([^,>]+)(.*)")
 
 
+class UnknownIdentifierError(LookupError):
+    pass
+
+
 def make_translation(assembly="38", target="refseq", silent=False):
     # Read the appropriate mappings of chromosome names
     # data originally from location like:
@@ -57,7 +61,9 @@ def make_translation(assembly="38", target="refseq", silent=False):
             if silent:
                 return key
             else:
-                raise Exception('identifier "%s" not found for %s' % (key, target))
+                raise UnknownIdentifierError(
+                    'sequence name "%s" not found in GRCh%s' % (key, assembly)
+                )
 
     return translate
 
@@ -232,7 +238,16 @@ def cli(args=None):
     )
 
     args = parser.parse_args(args)
-    args.func(**vars(args))
+    try:
+        args.func(**vars(args))
+    except UnknownIdentifierError as e:
+        sys.stdout.flush()
+        parser.exit(
+            1,
+            "%s: error: %s (use --assembly to pick the matching assembly, "
+            "or --silent to pass unrecognized names through unchanged)\n"
+            % (parser.prog, e),
+        )
 
 
 if "__main__" == __name__:

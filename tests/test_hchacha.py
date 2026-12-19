@@ -42,6 +42,6 @@ def test_sam_placeholders(capsys):
 
 def test_na_is_not_a_name():
     translate = hchacha.make_translation(target="refseq")
-    with pytest.raises(Exception):
+    with pytest.raises(hchacha.UnknownIdentifierError):
         translate("na")
     assert translate("KI270825.1") == "NT_187580.1"
