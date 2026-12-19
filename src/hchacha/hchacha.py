@@ -3,7 +3,6 @@
 import sys
 import argparse
 import re
-import collections
 import gzip
 import os.path
 
@@ -25,8 +24,10 @@ def make_translation(assembly="38", target="refseq", silent=False):
     # GenBank and RefSeq use GenBank-Accn and Refseq-Accn (of course...)
     # UCSC uses UCSC-style-name
 
+    # Columns: 0 Sequence-Name, 1 Sequence-Role, 2 Assigned-Molecule,
+    # 3 Assigned-Molecule-Location/Type, 4 GenBank-Accn, 5 Relationship,
+    # 6 RefSeq-Accn, 7 Assembly-Unit, 8 Sequence-Length, 9 UCSC-style-name
     mapping = dict()
-    columns = "Sequence-Name Sequence-Role Assigned-Molecule Assigned-Molecule-Location/Type GenBank-Accn Relationship RefSeq-Accn Assembly-Unit Sequence-Length UCSC-style-name".split()
     target_column = {"ensembl": 4, "genbank": 4, "refseq": 6, "ucsc": 9}[target]
 
     with gzip.open(assembly_report, "rt") as inf:

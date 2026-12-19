@@ -1,7 +1,6 @@
 import hchacha
 import pytest
 from io import StringIO
-from textwrap import dedent
 from pathlib import Path
 
 DATADIR = Path(__file__).parent.resolve() / "data"
