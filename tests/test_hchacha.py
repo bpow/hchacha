@@ -7,11 +7,6 @@ from pathlib import Path
 DATADIR = Path(__file__).parent.resolve() / "data"
 
 
-def test_version():
-    print(__file__)
-    print(Path(__file__).parent)
-    assert hchacha.__version__ == '0.1.0'
-
 def test_fasta(capsys):
     fastas = {}
     for f in DATADIR.glob('*.fasta'):

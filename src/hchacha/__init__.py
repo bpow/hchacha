@@ -1,4 +1,6 @@
+from importlib.metadata import version
+
 from .hchacha import *
 
 
-__version__ = '0.1.0'
+__version__ = version("hchacha")
