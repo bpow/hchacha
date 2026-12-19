@@ -45,3 +45,42 @@ def test_na_is_not_a_name():
     with pytest.raises(hchacha.UnknownIdentifierError):
         translate("na")
     assert translate("KI270825.1") == "NT_187580.1"
+
+
+def test_vcf(capsys):
+    vcf = (
+        "##fileformat=VCFv4.2\n"
+        "##contig=<ID=chr1,length=248956422>\n"
+        "##contig=<ID=chrX>\n"
+        '##INFO=<ID=DP,Number=1,Type=Integer,Description="chr1 depth">\n'
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n"
+        "chr1\t100\tchr1_var\tA\tG\t50\tPASS\tDP=10\n"
+        "chrX\t200\t.\tC\tT\t50\tPASS\tDP=5\n"
+    )
+    hchacha.separated_values(inf=StringIO(vcf), subformat="vcf")
+    assert capsys.readouterr().out == (
+        "##fileformat=VCFv4.2\n"
+        "##contig=<ID=NC_000001.11,length=248956422>\n"
+        "##contig=<ID=NC_000023.11>\n"
+        '##INFO=<ID=DP,Number=1,Type=Integer,Description="chr1 depth">\n'
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n"
+        "NC_000001.11\t100\tchr1_var\tA\tG\t50\tPASS\tDP=10\n"
+        "NC_000023.11\t200\t.\tC\tT\t50\tPASS\tDP=5\n"
+    )
+
+
+def test_vcf_unknown_contig(capsys):
+    with pytest.raises(hchacha.UnknownIdentifierError):
+        hchacha.separated_values(inf=StringIO("##contig=<ID=chrNope>\n"), subformat="vcf")
+    hchacha.separated_values(inf=StringIO("chrNope\t1\n"), subformat="vcf", silent=True)
+    assert capsys.readouterr().out == "chrNope\t1\n"
+
+
+def test_cli_unknown_identifier_message(capsys, monkeypatch):
+    monkeypatch.setattr("sys.stdin", StringIO("chrNope\t1\n"))
+    with pytest.raises(SystemExit) as exc:
+        hchacha.cli(["vcf"])
+    assert exc.value.code == 1
+    err = capsys.readouterr().err
+    assert 'sequence name "chrNope" not found in GRCh38' in err
+    assert "Traceback" not in err
