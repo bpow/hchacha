@@ -1,4 +1,5 @@
 import hchacha
+import pytest
 from io import StringIO
 from textwrap import dedent
 from pathlib import Path
@@ -22,3 +23,12 @@ def test_fasta(capsys):
             hchacha.fasta(inf=StringIO(data), target=target_scheme)
             out, err = capsys.readouterr()
             assert out == fastas[target_scheme]
+
+@pytest.mark.parametrize("subcommand,field", [("chaintarget", 2), ("chainquery", 7)])
+def test_chain_columns(subcommand, field, capsys, monkeypatch):
+    chain = "chain 1000 chr1 248956422 + 0 100 chr2 242193529 + 0 100 1\n100\n\n"
+    monkeypatch.setattr("sys.stdin", StringIO(chain))
+    hchacha.cli([subcommand, "-t", "refseq"])
+    header = capsys.readouterr().out.splitlines()[0].split()
+    expected = {2: "NC_000001.11", 7: "NC_000002.12"}[field]
+    assert header[field] == expected

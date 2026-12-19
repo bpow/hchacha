@@ -207,19 +207,19 @@ def cli(args=None):
     parser_chaintarget = subparsers.add_parser(
         "chaintarget",
         parents=[parent_parser],
-        help="LiftOver chain target file (space-separated using 2nd column"
+        help="LiftOver chain file, translating target names (tName, 3rd field of chain lines)"
     )
     parser_chaintarget.set_defaults(
-        func=separated_values, delimiter=" ", column=2, subformat="chain"
+        func=separated_values, delimiter=" ", column=3, subformat="chain"
     )
 
-    parser_chaintarget = subparsers.add_parser(
+    parser_chainquery = subparsers.add_parser(
         "chainquery",
         parents=[parent_parser],
-        help="LiftOver chain query file (space-separated using 7th column"
+        help="LiftOver chain file, translating query names (qName, 8th field of chain lines)"
     )
-    parser_chaintarget.set_defaults(
-        func=separated_values, delimiter=" ", column=7, subformat="chain"
+    parser_chainquery.set_defaults(
+        func=separated_values, delimiter=" ", column=8, subformat="chain"
     )
 
     args = parser.parse_args(args)
